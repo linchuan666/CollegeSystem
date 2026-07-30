@@ -1,18 +1,25 @@
 package com.junjie.service.impl;
 
 import com.junjie.domain.po.Student;
+import com.junjie.domain.po.Teacher;
+import com.junjie.mapper.TeacherMapper;
 import com.junjie.service.StudentService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+
+
 @Service
 public class StudentServiceImpl implements StudentService   {
     private static final String URL = "jdbc:mysql://localhost:3306/tenghu";
     private static final String USERNAME = "root";
     private static final String PASSWORD = "Root@0621";
+    @Autowired
+    TeacherMapper teacherMapper;
 
     // 抽取获取连接方法
     private Connection getConnection() throws ClassNotFoundException, SQLException {
@@ -33,27 +40,8 @@ public class StudentServiceImpl implements StudentService   {
 
     @Override
     public void addStudent(Student student) {
-        Connection conn = null;
-        PreparedStatement pstmt = null;
-        try {
-            conn = getConnection();
-            // 实体字段：name age address，去掉gender
-            String sql = "INSERT INTO tenghu.student(name, age, address,gender,email) " +
-                    "VALUES (?,?,?,?,?)";
-            pstmt = conn.prepareStatement(sql);
-            pstmt.setString(1, student.getName());
-            pstmt.setInt(2, student.getAge());
-            pstmt.setString(3, student.getAddress());
-            pstmt.setString(4,student.getGender());
-            pstmt.setString(5, student.getEmail());
-
-            int rows = pstmt.executeUpdate();
-            System.out.println("新增影响行数：" + rows);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            close(conn, pstmt, null);
-        }
+        Teacher teacher = new Teacher();
+        teacherMapper.insert(teacher);
     }
 
     @Override
