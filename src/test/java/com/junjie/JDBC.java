@@ -1,8 +1,6 @@
 package com.junjie;
-import com.junjie.domain.po.Student;
 
 import java.sql.*;
-import java.util.ArrayList;
 
 public class JDBC {
 
