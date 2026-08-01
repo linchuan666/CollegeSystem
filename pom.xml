@@ -13,7 +13,7 @@
     </parent>
 
     <groupId>com.junjie</groupId>
-    <artifactId>MavenTest</artifactId>
+    <artifactId>CollegeSystem</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <dependencies>
