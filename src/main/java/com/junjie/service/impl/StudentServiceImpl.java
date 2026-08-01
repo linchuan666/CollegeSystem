@@ -17,50 +17,8 @@ import java.util.function.Function;
 
 
 @Service
-public class StudentServiceImpl implements StudentService {
+public class StudentServiceImpl
+        extends ServiceImpl<StudentMapper, Student>
+        implements StudentService {
 
-    @Override
-    public boolean saveBatch(Collection<Student> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdateBatch(Collection<Student> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean updateBatchById(Collection<Student> entityList, int batchSize) {
-        return false;
-    }
-
-    @Override
-    public boolean saveOrUpdate(Student entity) {
-        return false;
-    }
-
-    @Override
-    public Student getOne(Wrapper<Student> queryWrapper, boolean throwEx) {
-        return null;
-    }
-
-    @Override
-    public Map<String, Object> getMap(Wrapper<Student> queryWrapper) {
-        return Map.of();
-    }
-
-    @Override
-    public <V> V getObj(Wrapper<Student> queryWrapper, Function<? super Object, V> mapper) {
-        return null;
-    }
-
-    @Override
-    public BaseMapper<Student> getBaseMapper() {
-        return null;
-    }
-
-    @Override
-    public Class<Student> getEntityClass() {
-        return null;
-    }
 }
