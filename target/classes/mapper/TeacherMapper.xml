@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.junjie.mapper.TeacherMapper">
+
+    <!-- 教师分页列表，关联 sys_user 表获取姓名，关联 department 表获取院系名称 -->
+    <select id="selectTeacherPage" resultType="com.junjie.domain.vo.TeacherVO">
+        SELECT
+            t.id,
+            t.teacher_no AS teacherNo,
+            su.real_name AS realName,
+            t.title,
+            t.major,
+            t.entry_date AS entryDate,
+            t.dept_id AS deptId,
+            d.dept_name AS deptName,
+            t.address
+        FROM teacher t
+        LEFT JOIN sys_user su ON t.user_id = su.id
+        LEFT JOIN department d ON t.dept_id = d.id
+        <where>
+            <if test="realName != null and realName != ''">
+                AND su.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="teacherNo != null and teacherNo != ''">
+                AND t.teacher_no LIKE CONCAT('%', #{teacherNo}, '%')
+            </if>
+            <!-- 学院领导数据权限：只查询本院系的教师 -->
+            <if test="deptId != null">
+                AND t.dept_id = #{deptId}
+            </if>
+        </where>
+        ORDER BY t.id
+    </select>
+
+</mapper>

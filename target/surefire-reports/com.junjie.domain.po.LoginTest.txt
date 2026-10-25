@@ -1,0 +1,12 @@
+-------------------------------------------------------------------------------
+Test set: com.junjie.domain.po.LoginTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 5.651 s <<< FAILURE! - in com.junjie.domain.po.LoginTest
+loginTest  Time elapsed: 1.453 s  <<< ERROR!
+org.springframework.jdbc.CannotGetJdbcConnectionException: Failed to obtain JDBC Connection; nested exception is java.sql.SQLNonTransientConnectionException: Public Key Retrieval is not allowed
+	at com.junjie.domain.po.LoginTest.loginTest(LoginTest.java:32)
+Caused by: java.sql.SQLNonTransientConnectionException: Public Key Retrieval is not allowed
+	at com.junjie.domain.po.LoginTest.loginTest(LoginTest.java:32)
+Caused by: com.mysql.cj.exceptions.UnableToConnectException: Public Key Retrieval is not allowed
+	at com.junjie.domain.po.LoginTest.loginTest(LoginTest.java:32)
+
