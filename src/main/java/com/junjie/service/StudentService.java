@@ -1,7 +1,10 @@
 package com.junjie.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.junjie.domain.po.Student;
+import com.junjie.domain.vo.StudentVO;
 
 /**
  * 学生业务服务接口
@@ -17,4 +20,18 @@ import com.junjie.domain.po.Student;
  */
 public interface StudentService extends IService<Student> {
 
+    /**
+     * 分页查询学生列表（关联姓名、院系名称），支持按姓名、学号搜索和数据权限过滤
+     * - teacherId 不为空：只查询选了该教师教授课程的学生
+     * - deptId 不为空：只查询该院系的学生（学院领导）
+     *
+     * @param pageNum   当前页码
+     * @param pageSize  每页条数
+     * @param realName  姓名（模糊搜索，可为空）
+     * @param stuId     学号（模糊搜索，可为空）
+     * @param teacherId 教师ID（教师角色传入；admin/leader 传 null）
+     * @param deptId    院系ID（学院领导传入；admin/teacher 传 null）
+     * @return 学生视图对象分页结果
+     */
+    IPage<StudentVO> selectStudentPage(int pageNum, int pageSize, String realName, String stuId, Long teacherId, Long deptId);
 }

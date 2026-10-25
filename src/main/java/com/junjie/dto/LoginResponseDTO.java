@@ -61,6 +61,27 @@ public class LoginResponseDTO {
     private String email;
 
     /**
+     * 教师ID，仅教师/学院领导角色有值，对应teacher表的主键id
+     * 用于教师查询自己教授的课程、所教班级学生等数据权限过滤
+     */
+    @Schema(description = "教师ID（仅教师/学院领导角色有值）")
+    private Long teacherId;
+
+    /**
+     * 学生ID，仅学生角色有值，对应student表的主键id
+     * 用于学生查询自己的课程、成绩等数据权限过滤
+     */
+    @Schema(description = "学生ID（仅学生角色有值）")
+    private Long studentId;
+
+    /**
+     * 所属院系ID，仅学院领导角色有值，对应teacher表的dept_id
+     * 用于学院领导按院系过滤学生、教师、课程、成绩等数据
+     */
+    @Schema(description = "所属院系ID（仅学院领导角色有值）")
+    private Long deptId;
+
+    /**
      * 用户角色标识列表，来自角色关联查询，用于前端菜单渲染和权限判断
      */
     @Schema(description = "角色列表")

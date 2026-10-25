@@ -130,12 +130,13 @@ public class LoginUser implements UserDetails {
             }
         }
         
-        // 步骤2：添加所有角色标识（直接使用角色名称作为权限标识符，不添加ROLE_前缀）
+        // 步骤2：添加所有角色标识，加 ROLE_ 前缀以适配 Spring Security 的 hasRole() 方法
+        // hasRole('admin') 内部会自动匹配名为 ROLE_admin 的 GrantedAuthority
         if (roles != null) {
             for (String role : roles) {
                 if (role != null && !role.isEmpty()) {
-                    authorities.add(new SimpleGrantedAuthority(role));
-                    log.debug("添加角色: {}", role);
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+                    log.debug("添加角色: ROLE_{}", role);
                 }
             }
         }

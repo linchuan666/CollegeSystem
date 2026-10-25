@@ -1,7 +1,10 @@
 package com.junjie.service.impl;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.junjie.domain.po.Teacher;
+import com.junjie.domain.vo.TeacherVO;
 import com.junjie.mapper.TeacherMapper;
 import com.junjie.service.TeacherService;
 import org.springframework.stereotype.Service;
@@ -19,8 +22,12 @@ public class TeacherServiceImpl
         extends ServiceImpl<TeacherMapper, Teacher>
         implements TeacherService {
 
-    // 复杂业务逻辑在这里实现，例如：
-    // - 根据教师工号查询教师信息
-    // - 查询某院系的所有教师列表
-    // - 教师授课信息统计
+    /**
+     * 分页查询教师列表（关联姓名、院系名称），支持按姓名、工号搜索
+     */
+    @Override
+    public IPage<TeacherVO> selectTeacherPage(int pageNum, int pageSize, String realName, String teacherNo, Long deptId) {
+        Page<TeacherVO> page = new Page<>(pageNum, pageSize);
+        return this.baseMapper.selectTeacherPage(page, realName, teacherNo, deptId);
+    }
 }

@@ -39,4 +39,10 @@ public class SysUser extends BaseEntity{
      * 电子邮箱，用户绑定的邮箱，可用于邮件通知、找回密码等功能
      */
     private String email;
+    /**
+     * 用户角色，决定用户可以访问哪些接口。
+     * 可选值：admin（管理员，所有权限）、teacher（教师，可管理课程和成绩）、student（学生，仅查询）
+     * 用于Spring Security的@PreAuthorize("hasRole('xxx')")注解进行方法级权限控制
+     */
+    private String role;
 }

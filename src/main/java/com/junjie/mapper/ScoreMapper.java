@@ -1,8 +1,10 @@
 package com.junjie.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.junjie.domain.po.Score;
-import com.junjie.domain.po.SysUser;
+import com.junjie.domain.vo.ScoreVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -128,4 +130,79 @@ public interface ScoreMapper extends BaseMapper<Score> {
      * @return List<Map<String, Object>> 符合条件的学院列表
      */
     List<Map<String, Object>> selectDeptWithFailCountEquals(@Param("failCount") int failCount);
+
+    /**
+     * 分页查询成绩列表，五表关联（score→student_course→student/course→sys_user→teacher）
+     * 支持数据权限过滤、搜索和排序：
+     * - studentId 不为空时：只查询该学生的成绩
+     * - teacherId 不为空时：只查询该教师教授课程的成绩
+     * - 两者都为空时：查询全部成绩（admin）
+     *
+     * @param page        分页参数
+     * @param studentId   学生ID（学生角色传入，只查自己成绩）
+     * @param teacherId   教师ID（教师角色传入，只查自己教课成绩）
+     * @param courseName  课程名称（模糊搜索，可为空）
+     * @param courseCode  课程编号（模糊搜索，可为空）
+     * @param studentName 学生姓名（模糊搜索，教师/admin 可用，可为空）
+     * @param stuId       学号（模糊搜索，教师/admin 可用，可为空）
+     * @param className   班级名称（模糊搜索，教师/admin 可用，可为空）
+     * @param sortBy      排序字段：totalScore/usualScore/examScore/stuId，可为空
+     * @param order       排序方向：asc/desc，可为空
+     * @return 成绩视图对象分页列表
+     */
+    IPage<ScoreVO> selectScorePage(@Param("page") Page<ScoreVO> page,
+                                   @Param("studentId") Long studentId,
+                                   @Param("teacherId") Long teacherId,
+                                   @Param("courseName") String courseName,
+                                   @Param("courseCode") String courseCode,
+                                   @Param("studentName") String studentName,
+                                   @Param("stuId") String stuId,
+                                   @Param("className") String className,
+                                   @Param("deptId") Long deptId,
+                                   @Param("sortBy") String sortBy,
+                                   @Param("order") String order);
+
+    /**
+     * 按课程和班级统计成绩分布（及格人数、不及格人数、平均分、最高分、最低分等）
+     * <p>
+     * 用于教师查看自己教授的某门课程在某个班级的成绩整体情况。
+     * 返回字段：总人数、及格人数、不及格人数、及格率、平均分、最高分、最低分。
+     * </p>
+     *
+     * @param courseId  课程ID
+     * @param teacherId 教师ID（用于数据权限校验，只允许查自己教的课）
+     * @param className 班级名称
+     * @return 统计结果Map
+     */
+    Map<String, Object> selectScoreStats(@Param("courseId") Long courseId,
+                                         @Param("teacherId") Long teacherId,
+                                         @Param("className") String className);
+
+    /**
+     * 按教师统计其所有教学班的整体成绩分布
+     * <p>
+     * 用于学院领导查看本院系某教师的整体教学质量，
+     * 返回该教师所有课程的成绩汇总：总人数、及格人数、不及格人数、及格率、平均分、最高分、最低分。
+     * </p>
+     *
+     * @param teacherId 教师ID
+     * @return 统计结果Map
+     */
+    Map<String, Object> selectTeacherScoreStats(@Param("teacherId") Long teacherId);
+
+    /**
+     * 根据成绩记录ID查询对应的课程ID（用于教师权限校验）
+     *
+     * @param scoreId 成绩记录ID
+     * @return 课程ID
+     */
+    Long selectCourseIdByScoreId(@Param("scoreId") Long scoreId);
+
+    /**
+     * 根据课程ID查询授课教师ID（用于教师权限校验）
+     *
+     * @param courseId 课程ID
+     * @return 教师ID
+     */
+    Long selectTeacherIdByCourseId(@Param("courseId") Long courseId);
 }

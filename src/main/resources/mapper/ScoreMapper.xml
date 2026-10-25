@@ -132,4 +132,133 @@
                   WHERE s2.dept_id = d.id
               ) = #{failCount}
     </select>
+
+    <!-- 成绩分页列表，关联学生、课程、教师信息，支持按学生/教师数据权限过滤和排序 -->
+    <select id="selectScorePage" resultType="com.junjie.domain.vo.ScoreVO">
+        SELECT
+            s.id,
+            st.id AS studentId,
+            st.stu_id AS stuId,
+            su_stu.real_name AS studentName,
+            st.class_name AS className,
+            c.id AS courseId,
+            c.course_name AS courseName,
+            c.course_code AS courseCode,
+            su_tch.real_name AS teacherName,
+            c.semester,
+            s.usual_score AS usualScore,
+            s.exam_score AS examScore,
+            s.total_score AS totalScore,
+            s.grade_level AS gradeLevel,
+            s.remark
+        FROM score s
+        JOIN student_course sc ON s.student_course_id = sc.id
+        JOIN student st ON sc.student_id = st.id
+        JOIN sys_user su_stu ON st.user_id = su_stu.id
+        JOIN course c ON sc.course_id = c.id
+        LEFT JOIN teacher t ON c.teacher_id = t.id
+        LEFT JOIN sys_user su_tch ON t.user_id = su_tch.id
+        <where>
+            <!-- 学生角色：只查询自己的成绩 -->
+            <if test="studentId != null">
+                AND sc.student_id = #{studentId}
+            </if>
+            <!-- 教师角色：只查询自己教授课程的成绩 -->
+            <if test="teacherId != null">
+                AND c.teacher_id = #{teacherId}
+            </if>
+            <!-- 搜索条件：课程名称 -->
+            <if test="courseName != null and courseName != ''">
+                AND c.course_name LIKE CONCAT('%', #{courseName}, '%')
+            </if>
+            <!-- 搜索条件：课程编号 -->
+            <if test="courseCode != null and courseCode != ''">
+                AND c.course_code LIKE CONCAT('%', #{courseCode}, '%')
+            </if>
+            <!-- 搜索条件：学生姓名（教师/admin 可见） -->
+            <if test="studentName != null and studentName != ''">
+                AND su_stu.real_name LIKE CONCAT('%', #{studentName}, '%')
+            </if>
+            <!-- 搜索条件：学号（教师/admin 可见） -->
+            <if test="stuId != null and stuId != ''">
+                AND st.stu_id LIKE CONCAT('%', #{stuId}, '%')
+            </if>
+            <!-- 搜索条件：班级（教师/admin 可见） -->
+            <if test="className != null and className != ''">
+                AND st.class_name LIKE CONCAT('%', #{className}, '%')
+            </if>
+            <!-- 学院领导数据权限：只查询本院系教师教授课程的成绩 -->
+            <if test="deptId != null">
+                AND t.dept_id = #{deptId}
+            </if>
+        </where>
+        <!-- 动态排序：默认按ID升序，可按总评成绩/平时成绩/考试成绩升降序 -->
+        <choose>
+            <when test="sortBy != null and sortBy != ''">
+                ORDER BY
+                <choose>
+                    <when test="sortBy == 'totalScore'">s.total_score</when>
+                    <when test="sortBy == 'usualScore'">s.usual_score</when>
+                    <when test="sortBy == 'examScore'">s.exam_score</when>
+                    <when test="sortBy == 'stuId'">st.stu_id</when>
+                    <otherwise>s.id</otherwise>
+                </choose>
+                <if test="order != null and order == 'desc'">DESC</if>
+                <if test="order == null or order != 'desc'">ASC</if>
+            </when>
+            <otherwise>
+                ORDER BY s.id ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 按课程+班级统计成绩分布：总人数、及格人数、不及格人数、及格率、平均分、最高分、最低分 -->
+    <select id="selectScoreStats" resultType="java.util.HashMap">
+        SELECT
+            COUNT(*) AS totalCount,
+            SUM(CASE WHEN s.total_score >= 60 THEN 1 ELSE 0 END) AS passCount,
+            SUM(CASE WHEN s.total_score &lt; 60 THEN 1 ELSE 0 END) AS failCount,
+            ROUND(SUM(CASE WHEN s.total_score >= 60 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS passRate,
+            ROUND(AVG(s.total_score), 2) AS avgScore,
+            MAX(s.total_score) AS maxScore,
+            MIN(s.total_score) AS minScore
+        FROM score s
+        JOIN student_course sc ON s.student_course_id = sc.id
+        JOIN student st ON sc.student_id = st.id
+        JOIN course c ON sc.course_id = c.id
+        WHERE c.id = #{courseId}
+          AND st.class_name = #{className}
+          <if test="teacherId != null">
+              AND c.teacher_id = #{teacherId}
+          </if>
+    </select>
+
+    <!-- 按教师统计其所有教学班的整体成绩分布（总人数、及格人数、不及格人数、及格率、平均分、最高分、最低分） -->
+    <select id="selectTeacherScoreStats" resultType="java.util.HashMap">
+        SELECT
+            COUNT(*) AS totalCount,
+            SUM(CASE WHEN s.total_score >= 60 THEN 1 ELSE 0 END) AS passCount,
+            SUM(CASE WHEN s.total_score &lt; 60 THEN 1 ELSE 0 END) AS failCount,
+            ROUND(SUM(CASE WHEN s.total_score >= 60 THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS passRate,
+            ROUND(AVG(s.total_score), 2) AS avgScore,
+            MAX(s.total_score) AS maxScore,
+            MIN(s.total_score) AS minScore
+        FROM score s
+        JOIN student_course sc ON s.student_course_id = sc.id
+        JOIN course c ON sc.course_id = c.id
+        WHERE c.teacher_id = #{teacherId}
+    </select>
+
+    <!-- 根据成绩记录ID查询对应的课程ID -->
+    <select id="selectCourseIdByScoreId" resultType="java.lang.Long">
+        SELECT sc.course_id
+        FROM score s
+        JOIN student_course sc ON s.student_course_id = sc.id
+        WHERE s.id = #{scoreId}
+    </select>
+
+    <!-- 根据课程ID查询授课教师ID -->
+    <select id="selectTeacherIdByCourseId" resultType="java.lang.Long">
+        SELECT c.teacher_id FROM course c WHERE c.id = #{courseId}
+    </select>
 </mapper>

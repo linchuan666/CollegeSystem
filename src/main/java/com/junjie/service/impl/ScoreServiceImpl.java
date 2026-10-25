@@ -1,10 +1,16 @@
 package com.junjie.service.impl;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.junjie.domain.po.Score;
+import com.junjie.domain.vo.ScoreVO;
 import com.junjie.mapper.ScoreMapper;
 import com.junjie.service.ScoreService;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.Map;
 
 /**
  * 成绩业务服务实现类
@@ -20,4 +26,62 @@ public class ScoreServiceImpl
         extends ServiceImpl<ScoreMapper, Score>
         implements ScoreService
 {
+
+    /**
+     * 分页查询成绩列表（关联学生、课程、教师信息），支持数据权限过滤、搜索和排序
+     */
+    @Override
+    public IPage<ScoreVO> selectScorePage(int pageNum, int pageSize, Long studentId, Long teacherId,
+                                          String courseName, String courseCode, String studentName, String stuId,
+                                          String className, Long deptId, String sortBy, String order) {
+        Page<ScoreVO> page = new Page<>(pageNum, pageSize);
+        return this.baseMapper.selectScorePage(page, studentId, teacherId, courseName, courseCode,
+                studentName, stuId, className, deptId, sortBy, order);
+    }
+
+    /**
+     * 修改成绩（教师录入/修改学生成绩，自动计算等级）
+     */
+    @Override
+    public boolean updateScore(Long id, BigDecimal usualScore, BigDecimal examScore, BigDecimal totalScore, String remark) {
+        Score score = new Score();
+        score.setId(id);
+        score.setUsualScore(usualScore);
+        score.setExamScore(examScore);
+        score.setTotalScore(totalScore);
+        score.setGradeLevel(calcGradeLevel(totalScore));
+        score.setRemark(remark);
+        return this.updateById(score);
+    }
+
+    /**
+     * 根据总评成绩计算等级
+     * >=90为A，>=80为B，>=70为C，>=60为D，<60为F
+     */
+    @Override
+    public String calcGradeLevel(BigDecimal totalScore) {
+        if (totalScore == null) return null;
+        int score = totalScore.intValue();
+        if (score >= 90) return "A";
+        if (score >= 80) return "B";
+        if (score >= 70) return "C";
+        if (score >= 60) return "D";
+        return "F";
+    }
+
+    /**
+     * 按课程+班级统计成绩分布
+     */
+    @Override
+    public Map<String, Object> getScoreStats(Long courseId, Long teacherId, String className) {
+        return this.baseMapper.selectScoreStats(courseId, teacherId, className);
+    }
+
+    /**
+     * 按教师统计其所有教学班的整体成绩分布
+     */
+    @Override
+    public Map<String, Object> getTeacherScoreStats(Long teacherId) {
+        return this.baseMapper.selectTeacherScoreStats(teacherId);
+    }
 }

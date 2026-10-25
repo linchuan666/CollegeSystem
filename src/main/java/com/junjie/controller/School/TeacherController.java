@@ -1,10 +1,16 @@
 package com.junjie.controller.School;
 
 import com.junjie.aspect.annotation.OperationLog;
+import com.junjie.domain.po.SysUser;
 import com.junjie.domain.po.Teacher;
+import com.junjie.domain.vo.TeacherVO;
 import com.junjie.mapper.TeacherMapper;
 import com.junjie.service.TeacherService;
+import com.junjie.util.SecurityUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -46,24 +52,47 @@ public class TeacherController {
      */
     @GetMapping("/{id}")
     @OperationLog("根据id查询教师")
+    @PreAuthorize("hasAnyRole('admin','teacher','leader','student')")
     public Teacher getById(@PathVariable Long id) {
         // 调用Service层根据ID查询教师信息
         return teacherService.getById(id);
     }
 
     /**
-     * 查询所有教师列表
+     * 分页查询教师列表（关联姓名、院系名称），支持按姓名、工号搜索
      * <p>
-     * 查询数据库中所有教师记录并返回列表，不进行分页。
+     * 数据权限控制：
+     * - admin：查询全部教师
+     * - leader（学院领导）：只查询本院系的教师（通过 deptId 过滤）
      * </p>
      *
-     * @return List<Teacher> 所有教师的列表集合
+     * @param pageNum   当前页码，默认为1
+     * @param pageSize  每页条数，默认为10
+     * @param realName  姓名（模糊搜索，可为空）
+     * @param teacherNo 工号（模糊搜索，可为空）
+     * @return IPage<TeacherVO> 分页结果
      */
     @GetMapping("/list")
-    @OperationLog("查询所有教师列表")
-    public List<Teacher> listAll() {
-        // 调用Service层查询全部教师列表
-        return teacherService.list();
+    @OperationLog("分页查询教师列表")
+    @PreAuthorize("hasAnyRole('admin','leader')")
+    public IPage<TeacherVO> listAll(
+            @RequestParam(defaultValue = "1") int pageNum,
+            @RequestParam(defaultValue = "10") int pageSize,
+            @RequestParam(required = false) String realName,
+            @RequestParam(required = false) String teacherNo) {
+        Long deptId = null;
+        // 学院领导角色：只查询本院系的教师
+        if (SecurityUtils.hasRole("leader")) {
+            SysUser currentUser = SecurityUtils.getCurrentUser();
+            if (currentUser != null) {
+                Teacher teacher = teacherMapper.selectOne(
+                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
+                if (teacher != null) {
+                    deptId = teacher.getDeptId();
+                }
+            }
+        }
+        return teacherService.selectTeacherPage(pageNum, pageSize, realName, teacherNo, deptId);
     }
 
     /**
@@ -77,6 +106,7 @@ public class TeacherController {
      */
     @PostMapping
     @OperationLog("新增教师")
+    @PreAuthorize("hasAnyRole('admin','teacher','leader')")
     public String save(@RequestBody Teacher teacher) {
         // 调用Service层保存教师信息
         boolean flag = teacherService.save(teacher);
@@ -96,6 +126,7 @@ public class TeacherController {
      */
     @PutMapping
     @OperationLog("修改教师信息")
+    @PreAuthorize("hasAnyRole('admin','teacher','leader')")
     public String update(@RequestBody Teacher teacher) {
         // 调用Service层根据ID更新教师信息
         boolean flag = teacherService.updateById(teacher);
@@ -115,6 +146,7 @@ public class TeacherController {
      */
     @DeleteMapping("/{id}")
     @OperationLog("删除教师信息")
+    @PreAuthorize("hasRole('admin')")
     public String delete(@PathVariable Long id) {
         // 调用Service层根据ID删除教师记录
         boolean flag = teacherService.removeById(id);

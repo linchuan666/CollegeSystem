@@ -7,6 +7,8 @@ D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\TeacherSer
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\config\SecurityConfig.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\util\JwtUtil.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\dto\LoginDTO.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\vo\ScoreVO.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\vo\TeacherVO.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\mapper\TeacherMapper.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\mapper\CourseMapper.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\mapper\StudentMapper.java
@@ -23,6 +25,7 @@ D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\Student.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\StudentCourse.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\BaseEntity.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\controller\School\StudentController.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\controller\School\ScoreController.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\mapper\StudentCourseMapper.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\ScoreServiceImpl.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\StudentService.java
@@ -30,7 +33,9 @@ D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\StudentSer
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\util\Result.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\common\config\AccessDeniedHandlerImpl.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\StudentCourseServiceImpl.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\util\SecurityUtils.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\SysUser.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\cycle\B.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\StudentCourseService.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\Course.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\SpringconfigApplication.java
@@ -39,10 +44,12 @@ D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\dto\LoginResponseDTO.ja
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\NoticeServiceImpl.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\aspect\annotation\OperationLog.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\security\LoginUser.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\cycle\A.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\JDBC.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\ScoreService.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\common\config\MyMetaObjectHandler.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\mapper\NoticeMapper.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\cycle\TestCycle.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\Department.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\CourseService.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\util\ResultCode.java
@@ -55,3 +62,5 @@ D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\mapper\DepartmentMapper
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\DepartmentServiceImpl.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\LoginServiceImpl.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\TeacherService.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\vo\StudentVO.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\vo\CourseVO.java

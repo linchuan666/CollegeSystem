@@ -3,6 +3,7 @@ package com.junjie.service.impl;
 
 import com.junjie.domain.po.SysUser;
 import com.junjie.domain.po.Teacher;
+import com.junjie.domain.po.Student;
 import com.junjie.dto.LoginDTO;
 import com.junjie.dto.LoginResponseDTO;
 import com.junjie.mapper.StudentMapper;
@@ -11,6 +12,7 @@ import com.junjie.mapper.TeacherMapper;
 import com.junjie.security.LoginUser;
 import com.junjie.service.LoginService;
 import com.junjie.util.JwtUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -120,16 +122,41 @@ public class LoginServiceImpl implements LoginService {
         List<String> roles = sysUserMapper.selectRoleKeysByUserId(user.getId());
         List<String> permissions = sysUserMapper.selectPermsByUserId(user.getId());
 
-        // 步骤5：使用JWT工具类，根据登录用户信息生成JWT Token字符串
+        // 步骤5：根据角色查询对应的业务ID（teacherId 或 studentId），用于数据权限过滤
+        Long teacherId = null;
+        Long studentId = null;
+        Long deptId = null;
+        if (roles != null) {
+            // 教师或学院领导：都需要查询 teacher 表获取 teacherId 和 deptId
+            if (roles.contains("teacher") || roles.contains("leader")) {
+                Teacher teacher = teacherMapper.selectOne(
+                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, user.getId()));
+                if (teacher != null) {
+                    teacherId = teacher.getId();
+                    deptId = teacher.getDeptId();
+                }
+            } else if (roles.contains("student")) {
+                Student student = studentMapper.selectOne(
+                        new LambdaQueryWrapper<Student>().eq(Student::getUserId, user.getId()));
+                if (student != null) {
+                    studentId = student.getId();
+                }
+            }
+        }
+
+        // 步骤6：使用JWT工具类，根据登录用户信息生成JWT Token字符串
         String token = jwtUtil.generateToken(loginUser);
 
-        // 步骤6：使用建造者模式（Builder）构建登录响应DTO，封装返回给前端的数据
+        // 步骤7：使用建造者模式（Builder）构建登录响应DTO，封装返回给前端的数据
         return LoginResponseDTO.builder()
                 .userId(user.getId())                // 用户ID，对应sys_user.id
                 .username(user.getUsername())        // 用户名，对应sys_user.username
                 .realName(user.getRealName())        // 真实姓名，对应sys_user.real_name
                 .phone(user.getPhone())              // 手机号码，对应sys_user.phone
                 .email(user.getEmail())              // 电子邮箱，对应sys_user.email
+                .teacherId(teacherId)                // 教师ID（教师/学院领导角色有值）
+                .studentId(studentId)                // 学生ID（学生角色有值）
+                .deptId(deptId)                      // 院系ID（学院领导角色有值）
                 .roles(roles)                        // 角色列表，来自关联查询
                 .permissions(permissions)            // 权限列表，来自关联查询
                 .token(token)                        // 生成的JWT Token
