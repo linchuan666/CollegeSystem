@@ -92,18 +92,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 记录请求路径和HTTP方法，方便调试和问题追踪
         String requestURI = request.getRequestURI();
         String method = request.getMethod();
-        log.info("处理请求: {} {}", method, requestURI);
+        log.debug("处理请求: {} {}", method, requestURI);
         
         // 从请求头中提取JWT Token
         String token = getTokenFromRequest(request);
 
         if (StringUtils.hasText(token)) {
             // Token存在，打印前10位便于定位（不打印完整Token避免泄露）
-            log.info("找到令牌: {}", token.substring(0, Math.min(10, token.length())) + "...");
+            log.debug("找到令牌: {}", token.substring(0, Math.min(10, token.length())) + "...");
             try {
                 // 步骤1：从JWT Token中解析出用户名（即JWT的subject字段）
                 String username = jwtUtil.getUsernameFromToken(token);
-                log.info("从令牌中提取用户名: {}", username);
+                log.debug("从令牌中提取用户名: {}", username);
 
                 // 步骤2：判断用户名是否有效，且当前SecurityContext中是否已有认证信息
                 // 如果已有认证信息则跳过，避免重复查询数据库
@@ -115,7 +115,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     String authorities = userDetails.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .collect(Collectors.joining(", "));
-                    log.info("加载用户详情: {}, 权限: {}", username, authorities);
+                    log.debug("加载用户详情: {}, 权限: {}", username, authorities);
 
                     // 步骤4：验证JWT Token的有效性
                     // 验证规则：Token中的用户名与userDetails一致，且Token未过期
@@ -130,19 +130,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         // 步骤6：将认证令牌设置到SecurityContext（线程级别的安全上下文）
                         // 后续的过滤器、Controller、Service都可以通过SecurityContextHolder获取认证信息
                         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-                        log.info("用户 {} 认证成功，权限: {}", username, authorities);
-                        
-                        // 特殊逻辑：访问仪表盘路径时额外检查并记录用户权限情况（调试用）
-                        if (requestURI.startsWith("/dashboard")) {
-                            boolean hasDashboardAccess = userDetails.getAuthorities().stream()
-                                .anyMatch(auth -> {
-                                    String authority = auth.getAuthority();
-                                    return authority.equals("admin") || 
-                                           authority.equals("teacher") || 
-                                           authority.equals("student");
-                                });
-                            log.info("用户 {} 访问仪表盘: {}, 是否有权限: {}", username, requestURI, hasDashboardAccess);
-                        }
+                        log.debug("用户 {} 认证成功，权限: {}", username, authorities);
                     } else {
                         // Token验证失败（用户名不匹配或Token已过期）
                         log.warn("令牌验证失败: {}", token.substring(0, Math.min(10, token.length())) + "...");
@@ -153,16 +141,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 log.error("JWT验证失败: {}", e.getMessage());
             }
         } else {
-            // 请求头中没有携带Token，记录警告日志，由后续的认证入口判断是否需要登录
-            log.warn("请求未包含令牌: {} {}", method, requestURI);
+            // 请求头中没有携带Token（登录、静态资源等场景属正常），由后续的认证入口判断是否需要登录
+            log.debug("请求未包含令牌: {} {}", method, requestURI);
         }
 
         // 无论认证成功与否，都继续调用后续过滤器
         // 认证失败的请求，如果访问的是需要认证的接口，会被后续的AuthenticationEntryPoint拦截返回401
         filterChain.doFilter(request, response);
         
-        // 请求处理完成后记录响应状态码，便于统计分析
-        log.info("请求完成: {} {} 状态码: {}", method, requestURI, response.getStatus());
+        // 请求处理完成后记录响应状态码
+        log.debug("请求完成: {} {} 状态码: {}", method, requestURI, response.getStatus());
     }
 
     /**

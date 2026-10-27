@@ -1,17 +1,14 @@
 package com.junjie.controller.School;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.junjie.aspect.annotation.OperationLog;
 import com.junjie.domain.po.Score;
-import com.junjie.domain.po.Student;
-import com.junjie.domain.po.SysUser;
 import com.junjie.domain.po.Teacher;
 import com.junjie.domain.vo.ScoreVO;
-import com.junjie.mapper.ScoreMapper;
-import com.junjie.mapper.StudentMapper;
-import com.junjie.mapper.TeacherMapper;
+import com.junjie.security.DataScope;
+import com.junjie.security.DataScopeHelper;
 import com.junjie.service.ScoreService;
+import com.junjie.service.TeacherService;
 import com.junjie.util.Result;
 import com.junjie.util.SecurityUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -47,20 +44,15 @@ public class ScoreController {
     @Resource
     private ScoreService scoreService;
     /**
-     * 成绩数据访问层Mapper，用于校验成绩归属
+     * 教师业务服务，用于查询指定教师信息（权限校验）
      */
     @Resource
-    private ScoreMapper scoreMapper;
+    private TeacherService teacherService;
     /**
-     * 教师数据访问层Mapper，用于查询当前登录教师的ID
+     * 数据权限解析器，用于根据当前登录用户角色解析可见数据范围
      */
     @Resource
-    private TeacherMapper teacherMapper;
-    /**
-     * 学生数据访问层Mapper，用于查询当前登录学生的ID
-     */
-    @Resource
-    private StudentMapper studentMapper;
+    private DataScopeHelper dataScopeHelper;
 
     /**
      * 分页查询成绩列表（关联学生、课程、教师信息），支持搜索和排序
@@ -95,27 +87,9 @@ public class ScoreController {
             @RequestParam(required = false) String className,
             @RequestParam(required = false) String sortBy,
             @RequestParam(required = false) String order) {
-        Long studentId = null;
-        Long teacherId = null;
-        Long deptId = null;
-        SysUser currentUser = SecurityUtils.getCurrentUser();
-        if (currentUser != null) {
-            if (SecurityUtils.hasRole("student")) {
-                Student student = studentMapper.selectOne(
-                        new LambdaQueryWrapper<Student>().eq(Student::getUserId, currentUser.getId()));
-                if (student != null) studentId = student.getId();
-            } else if (SecurityUtils.hasRole("teacher")) {
-                Teacher teacher = teacherMapper.selectOne(
-                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
-                if (teacher != null) teacherId = teacher.getId();
-            } else if (SecurityUtils.hasRole("leader")) {
-                Teacher teacher = teacherMapper.selectOne(
-                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
-                if (teacher != null) deptId = teacher.getDeptId();
-            }
-        }
-        return Result.success(scoreService.selectScorePage(pageNum, pageSize, studentId, teacherId,
-                courseName, courseCode, studentName, stuId, className, deptId, sortBy, order));
+        DataScope scope = dataScopeHelper.resolve();
+        return Result.success(scoreService.selectScorePage(pageNum, pageSize, scope.getStudentId(), scope.getTeacherId(),
+                courseName, courseCode, studentName, stuId, className, scope.getDeptId(), sortBy, order));
     }
 
     /**
@@ -154,9 +128,7 @@ public class ScoreController {
 
             // 教师权限校验：只能修改自己教授课程的成绩
             if (SecurityUtils.hasRole("teacher")) {
-                SysUser currentUser = SecurityUtils.getCurrentUser();
-                Teacher teacher = teacherMapper.selectOne(
-                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
+                Teacher teacher = dataScopeHelper.getCurrentTeacher();
                 if (teacher == null) {
                     return Result.error("教师信息不存在");
                 }
@@ -164,23 +136,21 @@ public class ScoreController {
                 if (score == null) {
                     return Result.error("成绩记录不存在");
                 }
-                Long courseId = scoreMapper.selectCourseIdByScoreId(id);
-                Long courseTeacherId = scoreMapper.selectTeacherIdByCourseId(courseId);
+                Long courseId = scoreService.getCourseIdByScoreId(id);
+                Long courseTeacherId = scoreService.getTeacherIdByCourseId(courseId);
                 if (!teacher.getId().equals(courseTeacherId)) {
                     return Result.error("无权修改非自己教授课程的成绩");
                 }
             }
             // 学院领导权限校验：只能修改本院系教师教授课程的成绩
             else if (SecurityUtils.hasRole("leader")) {
-                SysUser currentUser = SecurityUtils.getCurrentUser();
-                Teacher leader = teacherMapper.selectOne(
-                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
+                Teacher leader = dataScopeHelper.getCurrentTeacher();
                 if (leader == null) {
                     return Result.error("领导信息不存在");
                 }
-                Long courseId = scoreMapper.selectCourseIdByScoreId(id);
-                Long courseTeacherId = scoreMapper.selectTeacherIdByCourseId(courseId);
-                Teacher courseTeacher = teacherMapper.selectById(courseTeacherId);
+                Long courseId = scoreService.getCourseIdByScoreId(id);
+                Long courseTeacherId = scoreService.getTeacherIdByCourseId(courseId);
+                Teacher courseTeacher = teacherService.getById(courseTeacherId);
                 if (courseTeacher == null || !leader.getDeptId().equals(courseTeacher.getDeptId())) {
                     return Result.error("无权修改非本院系教师课程的成绩");
                 }
@@ -216,13 +186,7 @@ public class ScoreController {
     public Result<Map<String, Object>> stats(
             @RequestParam Long courseId,
             @RequestParam String className) {
-        Long teacherId = null;
-        if (SecurityUtils.hasRole("teacher")) {
-            SysUser currentUser = SecurityUtils.getCurrentUser();
-            Teacher teacher = teacherMapper.selectOne(
-                    new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
-            if (teacher != null) teacherId = teacher.getId();
-        }
+        Long teacherId = dataScopeHelper.resolve().getTeacherId();
         return Result.success(scoreService.getScoreStats(courseId, teacherId, className));
     }
 
@@ -245,19 +209,15 @@ public class ScoreController {
     public Result<Map<String, Object>> teacherStats(@RequestParam Long teacherId) {
         // 教师只能查看自己的统计
         if (SecurityUtils.hasRole("teacher")) {
-            SysUser currentUser = SecurityUtils.getCurrentUser();
-            Teacher self = teacherMapper.selectOne(
-                    new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
+            Teacher self = dataScopeHelper.getCurrentTeacher();
             if (self == null || !self.getId().equals(teacherId)) {
                 return Result.error("无权查看其他教师的统计");
             }
         }
         // 学院领导只能查看本院系教师的统计
         else if (SecurityUtils.hasRole("leader")) {
-            SysUser currentUser = SecurityUtils.getCurrentUser();
-            Teacher leader = teacherMapper.selectOne(
-                    new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
-            Teacher target = teacherMapper.selectById(teacherId);
+            Teacher leader = dataScopeHelper.getCurrentTeacher();
+            Teacher target = teacherService.getById(teacherId);
             if (leader == null || target == null || !leader.getDeptId().equals(target.getDeptId())) {
                 return Result.error("无权查看其他院系教师的统计");
             }

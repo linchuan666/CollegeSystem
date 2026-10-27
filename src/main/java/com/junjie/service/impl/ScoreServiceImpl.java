@@ -84,4 +84,20 @@ public class ScoreServiceImpl
     public Map<String, Object> getTeacherScoreStats(Long teacherId) {
         return this.baseMapper.selectTeacherScoreStats(teacherId);
     }
+
+    /**
+     * 根据成绩记录ID查询对应的课程ID（用于教师权限校验）
+     */
+    @Override
+    public Long getCourseIdByScoreId(Long scoreId) {
+        return this.baseMapper.selectCourseIdByScoreId(scoreId);
+    }
+
+    /**
+     * 根据课程ID查询授课教师ID（用于教师权限校验）
+     */
+    @Override
+    public Long getTeacherIdByCourseId(Long courseId) {
+        return this.baseMapper.selectTeacherIdByCourseId(courseId);
+    }
 }

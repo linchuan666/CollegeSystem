@@ -1,18 +1,12 @@
 package com.junjie.controller.School;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.junjie.aspect.annotation.OperationLog;
-import com.junjie.domain.po.Student;
-import com.junjie.domain.po.SysUser;
-import com.junjie.domain.po.Teacher;
 import com.junjie.domain.vo.CourseVO;
-import com.junjie.mapper.CourseMapper;
-import com.junjie.mapper.StudentMapper;
-import com.junjie.mapper.TeacherMapper;
+import com.junjie.security.DataScope;
+import com.junjie.security.DataScopeHelper;
 import com.junjie.service.CourseService;
 import com.junjie.util.Result;
-import com.junjie.util.SecurityUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,20 +38,10 @@ public class CourseController {
     @Resource
     private CourseService courseService;
     /**
-     * 课程数据访问层Mapper
+     * 数据权限解析器，用于根据当前登录用户角色解析可见数据范围
      */
     @Resource
-    private CourseMapper courseMapper;
-    /**
-     * 教师数据访问层Mapper，用于查询当前登录教师的ID
-     */
-    @Resource
-    private TeacherMapper teacherMapper;
-    /**
-     * 学生数据访问层Mapper，用于查询当前登录学生的ID
-     */
-    @Resource
-    private StudentMapper studentMapper;
+    private DataScopeHelper dataScopeHelper;
 
     /**
      * 分页查询课程列表（关联教师姓名、院系名称）
@@ -81,26 +65,8 @@ public class CourseController {
                                    @RequestParam(required = false) String courseName,
                                    @RequestParam(required = false) String courseCode,
                                    @RequestParam(required = false) String teacherName) {
-        Long studentId = null;
-        Long teacherId = null;
-        Long deptId = null;
-        SysUser currentUser = SecurityUtils.getCurrentUser();
-        if (currentUser != null) {
-            if (SecurityUtils.hasRole("student")) {
-                Student student = studentMapper.selectOne(
-                        new LambdaQueryWrapper<Student>().eq(Student::getUserId, currentUser.getId()));
-                if (student != null) studentId = student.getId();
-            } else if (SecurityUtils.hasRole("teacher")) {
-                Teacher teacher = teacherMapper.selectOne(
-                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
-                if (teacher != null) teacherId = teacher.getId();
-            } else if (SecurityUtils.hasRole("leader")) {
-                Teacher teacher = teacherMapper.selectOne(
-                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
-                if (teacher != null) deptId = teacher.getDeptId();
-            }
-        }
-        return Result.success(courseService.selectCoursePage(pageNum, pageSize, studentId, teacherId,
-                courseName, courseCode, teacherName, deptId));
+        DataScope scope = dataScopeHelper.resolve();
+        return Result.success(courseService.selectCoursePage(pageNum, pageSize, scope.getStudentId(), scope.getTeacherId(),
+                courseName, courseCode, teacherName, scope.getDeptId()));
     }
 }

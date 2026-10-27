@@ -3,16 +3,12 @@ package com.junjie.controller.School;
 
 import com.junjie.aspect.annotation.OperationLog;
 import com.junjie.domain.po.Student;
-import com.junjie.domain.po.SysUser;
-import com.junjie.domain.po.Teacher;
 import com.junjie.domain.vo.StudentVO;
-import com.junjie.mapper.StudentMapper;
-import com.junjie.mapper.TeacherMapper;
+import com.junjie.security.DataScope;
+import com.junjie.security.DataScopeHelper;
 import com.junjie.service.StudentService;
 import com.junjie.util.Result;
-import com.junjie.util.SecurityUtils;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -39,15 +35,10 @@ public class StudentController {
     @Resource
     private StudentService studentService;
     /**
-     * 学生数据访问层Mapper（预留，当前未直接使用）
+     * 数据权限解析器，用于根据当前登录用户角色解析可见数据范围
      */
-    @Autowired
-    private StudentMapper studentMapper;
-    /**
-     * 教师数据访问层Mapper，用于根据当前登录用户查询对应的教师ID
-     */
-    @Autowired
-    private TeacherMapper teacherMapper;
+    @Resource
+    private DataScopeHelper dataScopeHelper;
 
     /**
      * 根据学生ID查询学生详情
@@ -90,33 +81,9 @@ public class StudentController {
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(required = false) String realName,
             @RequestParam(required = false) String stuId) {
-        Long teacherId = null;
-        Long deptId = null;
-        // 教师角色：只查询自己教授课程的学生
-        if (SecurityUtils.hasRole("teacher")) {
-            SysUser currentUser = SecurityUtils.getCurrentUser();
-            if (currentUser != null) {
-                Teacher teacher = teacherMapper.selectOne(
-                        new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Teacher>()
-                                .eq(Teacher::getUserId, currentUser.getId()));
-                if (teacher != null) {
-                    teacherId = teacher.getId();
-                }
-            }
-        }
-        // 学院领导角色：只查询本院系的学生
-        else if (SecurityUtils.hasRole("leader")) {
-            SysUser currentUser = SecurityUtils.getCurrentUser();
-            if (currentUser != null) {
-                Teacher teacher = teacherMapper.selectOne(
-                        new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Teacher>()
-                                .eq(Teacher::getUserId, currentUser.getId()));
-                if (teacher != null) {
-                    deptId = teacher.getDeptId();
-                }
-            }
-        }
-        return Result.success(studentService.selectStudentPage(pageNum, pageSize, realName, stuId, teacherId, deptId));
+        DataScope scope = dataScopeHelper.resolve();
+        return Result.success(studentService.selectStudentPage(pageNum, pageSize, realName, stuId,
+                scope.getTeacherId(), scope.getDeptId()));
     }
 
     /**

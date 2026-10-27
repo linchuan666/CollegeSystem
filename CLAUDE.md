@@ -61,7 +61,7 @@ npm run type-check   # 仅 vue-tsc 类型检查
 
 角色模型：角色来自 `sys_user.role` 单一字段（值有 `admin`、`teacher`、`leader`、`student`）。`LoginUser.getAuthorities()` 中角色会被输出为 `ROLE_<role>`，因此控制器里的 `@PreAuthorize("hasAnyRole('admin','teacher',...)")` 能正常工作。注意 `SysUserMapper.xml` 中的 `selectPermsByUserId` 和 `selectRoleKeysByUserId` 目前都返回同一个 `role` 字段（权限尚未与角色分离）。
 
-数据权限在控制器里手动实现：例如 `StudentController.listAll` 通过 `SecurityUtils` 获取当前用户，把结果限定为教师本人教授的学生、或学院领导本院系的学生，再委托给 service。
+数据权限由 `security/DataScopeHelper` 统一解析：根据当前登录用户角色返回 `DataScope`（`teacherId`/`studentId`/`deptId`，admin 三项均为 null 表示不限），Controller 拿到范围后传给 Service。原来散落在各 Controller 的 Mapper 注入与重复解析逻辑已收敛到这里。
 
 ### 统一响应（全部采用）
 
@@ -71,9 +71,11 @@ npm run type-check   # 仅 vue-tsc 类型检查
 
 **新增接口的约定**：后端方法签名返回 `Result<业务类型>`（无返回数据用 `Result<Void>`），前端调用后直接使用返回值即可。
 
+异常也统一成 `Result`：未登录(401)/无权限(403) 由 `common/config` 的 `AuthenticationEntryPointImpl`/`AccessDeniedHandlerImpl` 处理；登录失败、参数校验失败及其余异常由 `exception/GlobalExceptionHandler`（`@RestControllerAdvice`）兜底，不向客户端泄露内部细节。
+
 ### 操作日志（AOP）
 
-控制器方法上的 `@OperationLog("描述")`（在 `aspect/annotation/`）会触发 `OperationLogAspect`，通过 `@Around` 通知记录 URL、参数、返回结果和耗时。另有独立的 `@Pointcut` 无论是否加注解都会在每个控制器方法前后打印日志。
+控制器方法上的 `@OperationLog("描述")`（在 `aspect/annotation/`）会触发 `OperationLogAspect`，通过 `@Around` 通知记录 URL、参数、返回结果和耗时。另有独立的 `@Pointcut` 对每个控制器方法前后打日志，但已降为 debug 级别，避免刷屏。
 
 ## 前端（`vue/CollegeSystemVue3`）
 

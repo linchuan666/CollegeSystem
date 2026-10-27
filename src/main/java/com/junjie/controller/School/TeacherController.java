@@ -1,14 +1,12 @@
 package com.junjie.controller.School;
 
 import com.junjie.aspect.annotation.OperationLog;
-import com.junjie.domain.po.SysUser;
 import com.junjie.domain.po.Teacher;
 import com.junjie.domain.vo.TeacherVO;
-import com.junjie.mapper.TeacherMapper;
+import com.junjie.security.DataScope;
+import com.junjie.security.DataScopeHelper;
 import com.junjie.service.TeacherService;
 import com.junjie.util.Result;
-import com.junjie.util.SecurityUtils;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -31,10 +29,10 @@ import java.util.List;
 @RequestMapping("/school/teacher")
 public class TeacherController {
     /**
-     * 教师数据访问层Mapper（预留，当前未直接使用）
+     * 数据权限解析器，用于根据当前登录用户角色解析可见数据范围
      */
     @Resource
-    private TeacherMapper teacherMapper;
+    private DataScopeHelper dataScopeHelper;
 
     /**
      * 教师业务服务，处理教师相关的业务逻辑
@@ -81,19 +79,8 @@ public class TeacherController {
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(required = false) String realName,
             @RequestParam(required = false) String teacherNo) {
-        Long deptId = null;
-        // 学院领导角色：只查询本院系的教师
-        if (SecurityUtils.hasRole("leader")) {
-            SysUser currentUser = SecurityUtils.getCurrentUser();
-            if (currentUser != null) {
-                Teacher teacher = teacherMapper.selectOne(
-                        new LambdaQueryWrapper<Teacher>().eq(Teacher::getUserId, currentUser.getId()));
-                if (teacher != null) {
-                    deptId = teacher.getDeptId();
-                }
-            }
-        }
-        return Result.success(teacherService.selectTeacherPage(pageNum, pageSize, realName, teacherNo, deptId));
+        DataScope scope = dataScopeHelper.resolve();
+        return Result.success(teacherService.selectTeacherPage(pageNum, pageSize, realName, teacherNo, scope.getDeptId()));
     }
 
     /**

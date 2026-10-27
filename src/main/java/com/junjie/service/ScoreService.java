@@ -81,4 +81,20 @@ public interface ScoreService extends IService<Score> {
      * @return 统计结果（总人数、及格人数、不及格人数、及格率、平均分、最高分、最低分）
      */
     Map<String, Object> getTeacherScoreStats(Long teacherId);
+
+    /**
+     * 根据成绩记录ID查询对应的课程ID（用于教师权限校验）
+     *
+     * @param scoreId 成绩记录ID
+     * @return 课程ID
+     */
+    Long getCourseIdByScoreId(Long scoreId);
+
+    /**
+     * 根据课程ID查询授课教师ID（用于教师权限校验）
+     *
+     * @param courseId 课程ID
+     * @return 教师ID
+     */
+    Long getTeacherIdByCourseId(Long courseId);
 }

@@ -51,7 +51,7 @@ public class OperationLogAspect {
                 (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         if (attributes != null) {
             HttpServletRequest request = attributes.getRequest();
-            log.info("【前置】请求URL: {}, 方法: {}",
+            log.debug("【前置】请求URL: {}, 方法: {}",
                     request.getRequestURL(), request.getMethod());
 
         }
@@ -62,7 +62,7 @@ public class OperationLogAspect {
      */
     @After("controllerPointcut()")
     public void afterAdvice() {
-        log.info("【后置】请求处理完成 - {}", LocalDateTime.now());
+        log.debug("【后置】请求处理完成 - {}", LocalDateTime.now());
     }
 
     /**
