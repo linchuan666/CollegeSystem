@@ -23,7 +23,16 @@ request.interceptors.request.use(
 
 // ========== 响应拦截器：统一处理错误 ==========
 request.interceptors.response.use(
-  (response) => response.data,   // 直接返回 data，省去每次写 .data
+  (response) => {
+    const res = response.data
+    // 后端统一返回 Result<T>：code === 200 表示成功，直接返回业务数据 data
+    if (res && res.code === 200) {
+      return res.data
+    }
+    // 业务失败（code !== 200）：统一弹错并中断
+    ElMessage.error(res?.message || '操作失败')
+    return Promise.reject(new Error(res?.message || '操作失败'))
+  },
   (error) => {
     const status = error.response?.status
     switch (status) {

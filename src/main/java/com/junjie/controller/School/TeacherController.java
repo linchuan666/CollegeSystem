@@ -6,6 +6,7 @@ import com.junjie.domain.po.Teacher;
 import com.junjie.domain.vo.TeacherVO;
 import com.junjie.mapper.TeacherMapper;
 import com.junjie.service.TeacherService;
+import com.junjie.util.Result;
 import com.junjie.util.SecurityUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -53,9 +54,9 @@ public class TeacherController {
     @GetMapping("/{id}")
     @OperationLog("根据id查询教师")
     @PreAuthorize("hasAnyRole('admin','teacher','leader','student')")
-    public Teacher getById(@PathVariable Long id) {
+    public Result<Teacher> getById(@PathVariable Long id) {
         // 调用Service层根据ID查询教师信息
-        return teacherService.getById(id);
+        return Result.success(teacherService.getById(id));
     }
 
     /**
@@ -75,7 +76,7 @@ public class TeacherController {
     @GetMapping("/list")
     @OperationLog("分页查询教师列表")
     @PreAuthorize("hasAnyRole('admin','leader')")
-    public IPage<TeacherVO> listAll(
+    public Result<IPage<TeacherVO>> listAll(
             @RequestParam(defaultValue = "1") int pageNum,
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(required = false) String realName,
@@ -92,7 +93,7 @@ public class TeacherController {
                 }
             }
         }
-        return teacherService.selectTeacherPage(pageNum, pageSize, realName, teacherNo, deptId);
+        return Result.success(teacherService.selectTeacherPage(pageNum, pageSize, realName, teacherNo, deptId));
     }
 
     /**
@@ -107,11 +108,14 @@ public class TeacherController {
     @PostMapping
     @OperationLog("新增教师")
     @PreAuthorize("hasAnyRole('admin','teacher','leader')")
-    public String save(@RequestBody Teacher teacher) {
+    public Result<Void> save(@RequestBody Teacher teacher) {
         // 调用Service层保存教师信息
         boolean flag = teacherService.save(teacher);
         // 根据保存结果返回对应提示信息
-        return flag ? "新增成功" : "新增失败";
+        if (flag) {
+            return Result.success("新增成功");
+        }
+        return Result.error("新增失败");
     }
 
     /**
@@ -127,11 +131,14 @@ public class TeacherController {
     @PutMapping
     @OperationLog("修改教师信息")
     @PreAuthorize("hasAnyRole('admin','teacher','leader')")
-    public String update(@RequestBody Teacher teacher) {
+    public Result<Void> update(@RequestBody Teacher teacher) {
         // 调用Service层根据ID更新教师信息
         boolean flag = teacherService.updateById(teacher);
         // 根据更新结果返回对应提示信息
-        return flag ? "修改成功" : "修改失败";
+        if (flag) {
+            return Result.success("修改成功");
+        }
+        return Result.error("修改失败");
     }
 
     /**
@@ -147,10 +154,13 @@ public class TeacherController {
     @DeleteMapping("/{id}")
     @OperationLog("删除教师信息")
     @PreAuthorize("hasRole('admin')")
-    public String delete(@PathVariable Long id) {
+    public Result<Void> delete(@PathVariable Long id) {
         // 调用Service层根据ID删除教师记录
         boolean flag = teacherService.removeById(id);
         // 根据删除结果返回对应提示信息
-        return flag ? "删除成功" : "删除失败";
+        if (flag) {
+            return Result.success("删除成功");
+        }
+        return Result.error("删除失败");
     }
 }

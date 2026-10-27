@@ -83,14 +83,10 @@ const handleLogin = async () => {
   loading.value = true
   try {
     const res: any = await login(form)
-    if (res.code === 200) {
-      localStorage.setItem('token', res.data.token)
-      localStorage.setItem('userInfo', JSON.stringify(res.data))
-      ElMessage.success('登录成功')
-      router.push('/home')
-    } else {
-      ElMessage.error(res.message)
-    }
+    localStorage.setItem('token', res.token)
+    localStorage.setItem('userInfo', JSON.stringify(res))
+    ElMessage.success('登录成功')
+    router.push('/home')
   } catch (e) {
     // 错误已由响应拦截器处理
   } finally {

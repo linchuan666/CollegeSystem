@@ -270,20 +270,16 @@ const submitEdit = async () => {
   await editFormRef.value.validate()
   editLoading.value = true
   try {
-    const res: any = await updateScore({
+    await updateScore({
       id: editForm.value.id,
       usualScore: editForm.value.usualScore,
       examScore: editForm.value.examScore,
       totalScore: editForm.value.totalScore,
       remark: editForm.value.remark
     })
-    if (res.success) {
-      ElMessage.success(res.message || '修改成功')
-      editVisible.value = false
-      loadList()
-    } else {
-      ElMessage.error(res.message || '修改失败')
-    }
+    ElMessage.success('修改成功')
+    editVisible.value = false
+    loadList()
   } catch (e) {
     // 拦截器处理
   } finally {
@@ -343,11 +339,6 @@ const loadTeacherStats = async () => {
   }
   try {
     const res: any = await getTeacherScoreStats(teacherStatsForm.value.teacherId)
-    if (res && res.error) {
-      ElMessage.error(res.error)
-      teacherStats.value = null
-      return
-    }
     teacherStats.value = res
   } catch (e) { /* ignore */ }
 }

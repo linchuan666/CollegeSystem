@@ -11,6 +11,7 @@ import com.junjie.mapper.CourseMapper;
 import com.junjie.mapper.StudentMapper;
 import com.junjie.mapper.TeacherMapper;
 import com.junjie.service.CourseService;
+import com.junjie.util.Result;
 import com.junjie.util.SecurityUtils;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -75,7 +76,7 @@ public class CourseController {
     @GetMapping("/list")
     @OperationLog("分页查询课程列表")
     @PreAuthorize("hasAnyRole('admin','teacher','student','leader')")
-    public IPage<CourseVO> listAll(@RequestParam(defaultValue = "1") int pageNum,
+    public Result<IPage<CourseVO>> listAll(@RequestParam(defaultValue = "1") int pageNum,
                                    @RequestParam(defaultValue = "10") int pageSize,
                                    @RequestParam(required = false) String courseName,
                                    @RequestParam(required = false) String courseCode,
@@ -99,7 +100,7 @@ public class CourseController {
                 if (teacher != null) deptId = teacher.getDeptId();
             }
         }
-        return courseService.selectCoursePage(pageNum, pageSize, studentId, teacherId,
-                courseName, courseCode, teacherName, deptId);
+        return Result.success(courseService.selectCoursePage(pageNum, pageSize, studentId, teacherId,
+                courseName, courseCode, teacherName, deptId));
     }
 }

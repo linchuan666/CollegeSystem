@@ -158,8 +158,8 @@ const handleSubmit = async () => {
 
 const handleDelete = async (id: number) => {
   await ElMessageBox.confirm('确定删除该学生吗？', '提示', { type: 'warning' })
-  const res: any = await deleteStudent(id)
-  ElMessage.success(res)
+  await deleteStudent(id)
+  ElMessage.success('删除成功')
   loadList()
 }
 </script>
