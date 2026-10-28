@@ -36,6 +36,7 @@ D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\StudentCou
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\util\SecurityUtils.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\SysUser.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\cycle\B.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\security\DataScopeHelper.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\StudentCourseService.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\po\Course.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\SpringconfigApplication.java
@@ -62,5 +63,6 @@ D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\mapper\DepartmentMapper
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\DepartmentServiceImpl.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\impl\LoginServiceImpl.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\service\TeacherService.java
+D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\security\DataScope.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\vo\StudentVO.java
 D:\IDEA\workspace\CollegeSystem\src\main\java\com\junjie\domain\vo\CourseVO.java

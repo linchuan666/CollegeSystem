@@ -20,6 +20,7 @@ com\junjie\domain\po\BaseEntity.class
 com\junjie\mapper\ScoreMapper.class
 com\junjie\SpringconfigApplication.class
 com\junjie\service\StudentCourseService.class
+com\junjie\exception\GlobalExceptionHandler.class
 com\junjie\aspect\OperationLogAspect.class
 com\junjie\common\config\AuthenticationEntryPointImpl.class
 com\junjie\mapper\StudentCourseMapper.class
@@ -27,6 +28,7 @@ com\junjie\security\LoginUser.class
 com\junjie\service\impl\StudentCourseServiceImpl.class
 com\junjie\filter\JwtAuthenticationFilter.class
 com\junjie\service\StudentService.class
+com\junjie\security\DataScopeHelper.class
 com\junjie\controller\School\LoginController.class
 com\junjie\domain\po\StudentCourse.class
 com\junjie\service\DepartmentService.class
@@ -37,7 +39,6 @@ com\junjie\service\impl\TeacherServiceImpl.class
 com\junjie\service\NoticeService.class
 com\junjie\common\config\MyMetaObjectHandler.class
 com\junjie\domain\po\Student.class
-com\junjie\JDBC.class
 com\junjie\common\config\MyBatisPlusConfig.class
 com\junjie\controller\School\TeacherController.class
 com\junjie\service\impl\DepartmentServiceImpl.class
@@ -47,6 +48,7 @@ com\junjie\domain\po\Course.class
 com\junjie\util\Result.class
 com\junjie\service\impl\StudentServiceImpl.class
 com\junjie\mapper\NoticeMapper.class
+com\junjie\security\DataScope.class
 com\junjie\service\impl\NoticeServiceImpl.class
 com\junjie\service\impl\CourseServiceImpl.class
 com\junjie\mapper\SysUserMapper.class

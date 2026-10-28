@@ -12,10 +12,6 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.List;
 
-//import static jdk.nio.zipfs.ZipFileAttributeView.AttrID.permissions;
-//import static jdk.nio.zipfs.ZipFileAttributeView.AttrID.permissions;
-//import static net.sf.jsqlparser.util.validation.metadata.NamedObject.user;
-
 /**
  * 用户详情服务实现类（Spring Security认证时自动调用）
  * <p>
@@ -64,7 +60,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        log.info("加载用户信息: {}", username);
+        log.debug("加载用户信息: {}", username);
         
         // 步骤1：根据用户名从sys_user表查询用户基本信息
         SysUser user = sysUserMapper.selectUserByUsername(username);
@@ -77,12 +73,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         // 步骤2：根据用户ID查询用户所拥有的权限标识列表
         // 权限标识格式示例：["system:user:list", "system:user:add", "score:edit"]
         List<String> permissions = sysUserMapper.selectPermsByUserId(user.getId());
-        log.info("用户 {} 的权限列表: {}", username, permissions);
+        log.debug("用户 {} 的权限列表: {}", username, permissions);
 
         // 步骤3：根据用户ID查询用户所拥有的角色标识列表
         // 角色标识格式示例：["admin", "teacher", "student"]
         List<String> roles = sysUserMapper.selectRoleKeysByUserId(user.getId());
-        log.info("用户 {} 的角色列表: {}", username, roles);
+        log.debug("用户 {} 的角色列表: {}", username, roles);
 
         // 步骤4：构建LoginUser对象，封装用户信息、权限、角色
         // LoginUser实现了UserDetails接口，是Spring Security认可的用户信息载体

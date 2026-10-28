@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.validation.Valid;
 
-import java.util.List;
-
 /**
  * 登录认证控制器
  * <p>
@@ -65,22 +63,6 @@ public class LoginController {
     }
 
     /**
-     * 获取当前登录用户信息（预留接口，暂未启用）
-     * <p>
-     * 根据当前登录用户的Token解析用户身份，返回完整的用户信息。
-     * 可用于前端刷新页面后恢复用户登录状态。
-     * </p>
-     *
-     * @return Result<LoginResponseDTO> 当前登录用户的详细信息
-     */
-//    @Operation(summary = "获取当前登录用户信息", description = "获取当前登录用户信息接口")
-//    @GetMapping("/user/info")
-//    public Result<LoginResponseDTO> getUserInfo() {
-//        LoginResponseDTO userInfo = loginService.getUserInfo();
-//        return Result.success(userInfo);
-//    }
-
-    /**
      * 用户登出接口
      * <p>
      * 清除当前用户的登录状态。
@@ -100,19 +82,4 @@ public class LoginController {
         return Result.success("登出成功");
     }
     
-    /**
-     * 获取用户路由菜单（预留接口，暂未启用）
-     * <p>
-     * 根据当前登录用户的角色权限，返回该用户可以访问的前端路由菜单列表。
-     * 用于实现基于角色的动态菜单显示。
-     * </p>
-     *
-     * @return Result<List<SysMenu>> 用户可访问的菜单列表
-     */
-//    @Operation(summary = "获取用户路由菜单", description = "获取当前用户可访问的路由菜单")
-//    @GetMapping("/routes")
-//    public Result<List<SysMenu>> getRoutes() {
-//        List<SysMenu> menuList = loginService.getUserMenuList();
-//        return Result.success(menuList);
-//    }
 } 
