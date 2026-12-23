@@ -4,8 +4,8 @@ package com.junjie.service.impl;
 import com.junjie.domain.po.SysUser;
 import com.junjie.domain.po.Teacher;
 import com.junjie.domain.po.Student;
+import com.junjie.domain.vo.resp.LoginResponseVo;
 import com.junjie.dto.LoginDTO;
-import com.junjie.dto.LoginResponseDTO;
 import com.junjie.mapper.StudentMapper;
 import com.junjie.mapper.SysUserMapper;
 import com.junjie.mapper.TeacherMapper;
@@ -75,14 +75,14 @@ public class LoginServiceImpl implements LoginService {
      * 2. 调用AuthenticationManager.authenticate()认证（失败会抛AuthenticationException）
      * 3. 从返回的Authentication中获取LoginUser，再取出SysUser
      * 4. 查询用户的角色、权限，以及对应的teacherId/studentId/deptId（用于数据权限）
-     * 5. 生成JWT Token并封装LoginResponseDTO返回
+     * 5. 生成JWT Token并封装LoginResponseVo返回
      * </p>
      *
      * @param loginDTO 登录请求数据传输对象，包含用户名(username)和密码(password)
-     * @return LoginResponseDTO 登录响应数据，包含用户基本信息和JWT Token
+     * @return LoginResponseVo 登录响应数据，包含用户基本信息和JWT Token
      */
     @Override
-    public LoginResponseDTO login(LoginDTO loginDTO) {
+    public LoginResponseVo login(LoginDTO loginDTO) {
         // 步骤1：创建用户名密码认证令牌，将前端传入的用户名和密码封装为Spring Security可识别的认证对象
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                 loginDTO.getUsername(), loginDTO.getPassword());
@@ -126,7 +126,7 @@ public class LoginServiceImpl implements LoginService {
         String token = jwtUtil.generateToken(loginUser);
 
         // 步骤7：使用建造者模式（Builder）构建登录响应DTO，封装返回给前端的数据
-        return LoginResponseDTO.builder()
+        return LoginResponseVo.builder()
                 .userId(user.getId())                // 用户ID，对应sys_user.id
                 .username(user.getUsername())        // 用户名，对应sys_user.username
                 .realName(user.getRealName())        // 真实姓名，对应sys_user.real_name

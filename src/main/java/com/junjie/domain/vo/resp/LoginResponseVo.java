@@ -1,4 +1,4 @@
-package com.junjie.dto;
+package com.junjie.domain.vo.resp;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -28,7 +28,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "用户登录响应")
-public class LoginResponseDTO {
+public class LoginResponseVo {
 
     /**
      * 用户ID，对应sys_user表的主键id

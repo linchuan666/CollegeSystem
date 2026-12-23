@@ -1,10 +1,8 @@
 package com.junjie.service;
 
 
+import com.junjie.domain.vo.resp.LoginResponseVo;
 import com.junjie.dto.LoginDTO;
-import com.junjie.dto.LoginResponseDTO;
-
-import java.util.List;
 
 /**
  * 登录认证服务接口
@@ -31,9 +29,9 @@ public interface LoginService {
      * </p>
      *
      * @param loginDTO 登录请求数据传输对象，包含用户名和密码
-     * @return LoginResponseDTO 登录响应数据传输对象，包含用户ID、用户名、真实姓名、Token等信息
+     * @return LoginResponseVo 登录响应数据传输对象，包含用户ID、用户名、真实姓名、Token等信息
      */
-    LoginResponseDTO login(LoginDTO loginDTO);
+    LoginResponseVo login(LoginDTO loginDTO);
 
     /**
      * 获取当前登录用户信息（预留方法，暂未启用）
@@ -42,9 +40,9 @@ public interface LoginService {
      * 可用于前端页面刷新后恢复用户登录状态。
      * </p>
      *
-     * @return LoginResponseDTO 当前登录用户的详细信息，包含角色、权限等
+     * @return LoginResponseVo 当前登录用户的详细信息，包含角色、权限等
      */
-//    LoginResponseDTO getUserInfo();
+//    LoginResponseVo getUserInfo();
 
     /**
      * 用户登出方法

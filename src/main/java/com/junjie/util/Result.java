@@ -70,7 +70,7 @@ public class Result<T> implements Serializable {
      * - 查询单条记录：T = 实体类（如 Student、Teacher、Course）
      * - 查询列表：T = List<实体类>
      * - 分页查询：T = IPage<实体类>
-     * - 登录接口：T = LoginResponseDTO（Token + 用户信息）
+     * - 登录接口：T = LoginResponseVo（Token + 用户信息）
      * - 无数据返回（如删除/修改操作）：该字段为null，不参与JSON序列化
      * </p>
      */

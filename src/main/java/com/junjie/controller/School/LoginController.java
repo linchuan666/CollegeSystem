@@ -2,8 +2,8 @@ package com.junjie.controller.School;
 
 
 
+import com.junjie.domain.vo.resp.LoginResponseVo;
 import com.junjie.dto.LoginDTO;
-import com.junjie.dto.LoginResponseDTO;
 import com.junjie.service.LoginService;
 import com.junjie.util.Result;
 import io.swagger.v3.oas.annotations.Operation;
@@ -49,15 +49,15 @@ public class LoginController {
      *
      * @param loginDTO 登录请求体，包含用户名(username)和密码(password)
      *                 使用@Valid注解启用参数校验，确保用户名和密码不为空
-     * @return Result<LoginResponseDTO> 统一响应结果，包含：
+     * @return Result<LoginResponseVo> 统一响应结果，包含：
      *         - 成功时返回登录成功消息和用户信息+Token
      *         - 失败时由全局异常处理器返回错误信息
      */
     @Operation(summary = "用户登录", description = "用户登录接口")
     @PostMapping("/login")
-    public Result<LoginResponseDTO> login(@Valid @RequestBody LoginDTO loginDTO) {
+    public Result<LoginResponseVo> login(@Valid @RequestBody LoginDTO loginDTO) {
         // 调用登录服务进行认证并获取登录响应
-        LoginResponseDTO loginResponse = loginService.login(loginDTO);
+        LoginResponseVo loginResponse = loginService.login(loginDTO);
         // 封装成功响应返回给前端
         return Result.success("登录成功", loginResponse);
     }
