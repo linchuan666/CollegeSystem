@@ -150,6 +150,8 @@ Authorization: Bearer <token>
 
 3. `JwtAuthenticationFilter` 解析 Token 并写入 `SecurityContext`；角色来自 `sys_user.role`（`admin`、`teacher`、`leader`、`student`），映射为 `ROLE_<role>`。
 
+完整接口清单见 [docs/API.md](docs/API.md)。
+
 ## 开发说明
 
 - 新增 Controller 方法统一返回 `Result<T>`。
@@ -162,6 +164,12 @@ Authorization: Bearer <token>
 
 ```bash
 mvn test
+```
+
+不依赖数据库的纯单元测试：
+
+```bash
+mvn -Dtest=ResultTest,LoginResponseVoTest test
 ```
 
 > `ScoreMapperTest` 使用 `@SpringBootTest` 且依赖本地 MySQL 数据库，运行前请确保数据库可用；不连数据库时建议使用 `mvn -DskipTests compile` 做编译检查。
